@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mat’s portfolio</title>
+<meta name="description" content="Mat (mtchkka), second-year IT student in Prague. I make things with 3D, code and design.">
+<meta property="og:title" content="Hi, I’m Mat.">
+<meta property="og:description" content="Second-year IT student in Prague. I make things with 3D, code and design.">
+<meta property="og:image" content="https://mtchkka.github.io/images/preview.jpg">
+<meta name="theme-color" content="#ff93bd">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<style>
+/* ---------- Fonts and colors ---------- */
+@font-face { font-family: Paytone; font-display: swap; src: url(fonts/paytone-latin.woff2); }
+@font-face { font-family: Paytone; font-display: swap; src: url(fonts/paytone-latin-ext.woff2); unicode-range: U+0100-024F; }
+@font-face { font-family: Onest; font-weight: 100 900; font-display: swap; src: url(fonts/onest-latin.woff2); }
+@font-face { font-family: Onest; font-weight: 100 900; font-display: swap; src: url(fonts/onest-latin-ext.woff2); unicode-range: U+0100-024F; }
+:root {
+  color-scheme: light;
+  --pink: #ff93bd; --orange: #fb8122; --indigo: #3b3c9b; --ink: #231942;
+  --paper: #fff9f0; --sun: #ffd166; --green: #3f9e34;
+  --curve: clamp(18px, 3vw, 40px);
+}
+* { box-sizing: border-box; min-width: 0; }
+html { overflow-x: clip; }
+body { margin: 0; background: var(--pink); color: var(--ink); font: 18px/1.6 Onest, system-ui, sans-serif; overflow-x: clip; }
+h1, h2 { font-family: Paytone, system-ui, sans-serif; font-weight: 400; line-height: 1.05; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(36px, 4.6vw, 58px); }
+p { margin: 0; }
+a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- ==================== HEAD ==================== -->
+<style>
+.top { display: flex; justify-content: space-between; align-items: center; padding: 16px max(16px, 3vw); }
+.top strong { font: 22px Paytone, sans-serif; }
+.lang { display: flex; background: var(--ink); border-radius: 99px; padding: 4px; }
+.lang button { border: 0; background: none; color: var(--paper); min-width: 48px; height: 40px; border-radius: 99px; font-weight: 700; font-size: 15px; }
+.lang button[aria-pressed=true] { background: var(--paper); color: var(--ink); }
+.hero { display: grid; justify-items: center; text-align: center; gap: 12px; padding: 8px 16px 0; }
+.hero h1 { font-size: clamp(52px, 15vw, 88px); }
+.hero .lead { max-width: 24em; font-size: 19px; font-weight: 500; }
+.hero .try { font-weight: 700; margin-top: 14px; }
+#guy { width: min(100%, 520px); overflow: visible; margin: 4px 0 -8px; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#guy .grab { cursor: grab; }
+#guy.held, #guy.held .grab { cursor: grabbing; }
+#guy:focus:not(:focus-visible) { outline: none; }
+#guy:focus-visible { outline-offset: -8px; border-radius: 40px; }
+@media (min-width: 1000px) {
+  .hero { grid-template-columns: minmax(0, 1fr) min(600px, 43vw, 76vh) minmax(0, 1fr); align-items: center; text-align: left; padding: 0 3vw; }
+  .hero h1 { font-size: min(5.1vw, 92px); }
+  .hero h1 span { display: block; white-space: nowrap; }
+  #guy { order: 0; width: 100%; margin: 0 0 -14px; }
+  .hero h1, #guy, .hero .say { grid-row: 1; }
+  .hero h1 { grid-column: 1; } #guy { grid-column: 2; } .hero .say { grid-column: 3; }
+}
+</style>
+<header class="top" id="top">
+  <strong>mtchkka</strong>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-lang="en" aria-pressed="true">EN</button>
+    <button data-lang="cs" aria-pressed="false">CS</button>
+  </div>
+</header>
+
+<div class="hero">
+  <h1><span data-t="hi1">Hi,</span> <span data-t="hi2">I’m Mat.</span></h1>
+  <div class="say">
+    <p class="lead" data-t="tagline">Second-year IT student in Prague. I make things with 3D, code and design.</p>
+    <p class="try" data-t="try">Pull my face. It’s gummy.</p>
+  </div>
+  <!-- The gummy guy. The script at the bottom moves him. -->
+  <svg id="guy" viewBox="-300 -262 600 456" tabindex="0" role="button" aria-label="Poke the gummy guy">
+    <defs>
+      <radialGradient id="jelly" cx=".42" cy=".3" r=".78">
+        <stop offset="0" stop-color="#fffbe9"/><stop offset=".5" stop-color="#ffeec6"/><stop offset=".82" stop-color="#f3cb92"/><stop offset="1" stop-color="#dc9f74"/>
+      </radialGradient>
+      <linearGradient id="gr" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#63d64f"/><stop offset="1" stop-color="#2c9a2c"/></linearGradient>
+      <linearGradient id="ye" x1="1" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#ffe94a"/><stop offset="1" stop-color="#dcae12"/></linearGradient>
+      <linearGradient id="bl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a62d8"/><stop offset="1" stop-color="#333a9e"/></linearGradient>
+      <linearGradient id="re" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a45"/><stop offset="1" stop-color="#d93418"/></linearGradient>
+      <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="13"/></filter>
+      <clipPath id="in"><path class="blob"/></clipPath>
+      <path id="ear" d="M-222-163Q-219-179-198-175L-140-163Q-117-157-126-139Q-150-101-156-80Q-158-66-164-44L-171-24Q-174-20-177-30L-190-74Q-176-76-180-90Q-197-122-222-154Z"/>
+      <path id="brow" d="M-78-157Q-70-186-57-194Q-42-197-35-177Q-33-168-48-166L-74-153Q-79-152-78-157Z"/>
+      <path id="eye" d="M-85-20Q-82-93-44-93Q-11-93-11-58L-11-36Q-12-21-28-24Q-56-38-85-20Z"/>
+    </defs>
+    <g transform="scale(1.24)">
+      <g class="part grab" data-x="-172" data-y="-110"><use href="#ear" fill="url(#gr)"/><path d="M-207-163L-150-151" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/></g>
+      <g class="part grab" data-x="172" data-y="-110"><use href="#ear" fill="url(#ye)" transform="scale(-1 1)"/><path d="M207-163L150-151" stroke="#fff" stroke-opacity=".7" stroke-width="7" stroke-linecap="round"/></g>
+      <g class="part grab" data-x="-56" data-y="-174"><use href="#brow" fill="url(#bl)"/></g>
+      <g class="part grab" data-x="56" data-y="-174"><use href="#brow" fill="url(#re)" transform="scale(-1 1)"/></g>
+      <path class="blob grab" id="skin" fill="url(#jelly)" d="M-108-124C-60-136 60-136 108-124C140-90 146 0 138 60C128 118 70 134 0 134C-70 134-128 118-138 60C-146 0-140-90-108-124Z"/>
+      <g clip-path="url(#in)" pointer-events="none">
+        <ellipse class="tint" data-i="16" cx="-142" cy="-40" rx="26" ry="84" fill="#7ddc55" opacity=".55" filter="url(#soft)"/>
+        <ellipse class="tint" data-i="0" cx="142" cy="-40" rx="26" ry="84" fill="#ffd21f" opacity=".6" filter="url(#soft)"/>
+        <ellipse class="tint" data-i="8" cx="10" cy="140" rx="112" ry="26" fill="#ff7a5a" opacity=".5" filter="url(#soft)"/>
+        <g id="shine"><path d="M-88-106Q-30-122 34-116" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".9"/><circle cx="62" cy="-111" r="6.5" fill="#fff" opacity=".9"/></g>
+      </g>
+      <g id="face" pointer-events="none" fill="none" stroke="#231942" stroke-width="7.5" stroke-linejoin="round"><use href="#eye"/><use href="#eye" transform="scale(-1 1)"/></g>
+    </g>
+  </svg>
+</div>
+
+<!-- ==================== SWEATER ==================== -->
+<style>
+.sweater { position: relative; width: calc(100% - 20px); margin: 0 auto; }
+.stripe { position: relative; padding: calc(var(--curve) + clamp(48px, 7vw, 92px)) clamp(20px, 6vw, 84px) clamp(48px, 7vw, 92px); }
+.stripe, .stripe::after, .arm { background-color: var(--c); background-image: var(--knit); background-size: 18px 14px; }
+.stripe::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: calc(100% - 1px); height: var(--curve); border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+.stripe > * { position: relative; z-index: 2; }
+.o { --c: var(--orange); } .i { --c: var(--indigo); color: var(--paper); }
+.sweater, .pants { --knit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='14'%3E%3Cpath d='M2 0L9 7L16 0M2 14L9 21L16 14M2-14L9-7L16-14' fill='none' stroke='%23231942' stroke-opacity='.06' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.chest { border-radius: clamp(80px, 15vw, 190px) clamp(80px, 15vw, 190px) 0 0 / clamp(70px, 11vw, 150px) clamp(70px, 11vw, 150px) 0 0; text-align: center; padding-top: clamp(76px, 9vw, 120px); }
+.stripe.chest > .collar { position: absolute; top: 0; left: 50%; translate: -50% 0; width: clamp(170px, 26vw, 330px); height: clamp(22px, 3vw, 36px); background: var(--indigo); border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+.chest p { font-size: clamp(21px, 2.6vw, 32px); line-height: 1.4; font-weight: 600; max-width: 27em; margin: 0 auto; text-wrap: balance; }
+.arm { position: absolute; z-index: -1; top: 34px; width: 150px; height: 540px; border-radius: 75px; display: none; filter: brightness(.88);
+  background-image: var(--knit), linear-gradient(var(--orange) 0 23%, var(--indigo) 0 43%, var(--orange) 0 66%, var(--indigo) 0); background-size: 18px 14px, auto; transform-origin: 50% 60px; }
+.arm.l { left: -62px; transform: rotate(calc(7deg + var(--flail, 0deg))); } .arm.r { right: -62px; transform: rotate(calc(-7deg + var(--flail, 0deg))); }
+@media (min-width: 1000px) { .sweater { width: min(1140px, 100% - 260px); } .arm { display: block; } }
+/* The little sewn-on label with the file name */
+.tag { display: inline-block; background: var(--paper); color: var(--ink); font-size: 16px; font-weight: 700; line-height: 1; padding: 11px 20px; border-radius: 3px; margin-bottom: 18px; box-shadow: 0 2px 0 rgb(35 25 66 / .28);
+  background-image: linear-gradient(var(--sew) 60%, #0000 0), linear-gradient(var(--sew) 60%, #0000 0); --sew: #e5446d; background-size: 2px 7px; background-repeat: repeat-y; background-position: 7px 3px, calc(100% - 7px) 3px; }
+.two { display: grid; gap: 32px; align-items: center; }
+.txt p { margin-top: 16px; max-width: 32em; font-size: clamp(18px, 1.6vw, 20px); }
+.txt .do { font-weight: 700; }
+@media (min-width: 800px) { .two { grid-template-columns: 5fr 7fr; gap: clamp(32px, 5vw, 72px); } .two.flip { grid-template-columns: 6fr 5fr; } .flip .txt { order: 2; } }
+</style>
+<main class="sweater" id="sweater">
+  <div class="arm l"></div><div class="arm r"></div>
+
+  <section class="stripe o chest">
+    <div class="collar"></div>
+    <p data-t="about">I study at an IT-focused secondary school, where I learn graphic design, coding and robotics. In my free time I build small projects and learn something new from each one.</p>
+  </section>
+
+  <!-- ---------- Gummy bear ---------- -->
+  <style>
+  .cmp { position: relative; aspect-ratio: 1; border-radius: 28px; overflow: hidden; --x: 50%; background: #18383d; }
+  .cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cmp img + img { clip-path: inset(0 0 0 var(--x)); }
+  .cmp input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .cmp i { position: absolute; top: 0; bottom: 0; left: var(--x); width: 6px; margin-left: -3px; background: var(--sun); pointer-events: none; }
+  .cmp i::after { content: ""; position: absolute; top: 72%; left: 50%; width: 56px; height: 56px; translate: -50% -50%; border-radius: 50%; background: var(--sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath d='M21 19l-9 9 9 9M35 19l9 9-9 9' fill='none' stroke='%23231942' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .cmp:has(:focus-visible) { outline: 4px solid var(--sun); outline-offset: 4px; }
+  .cmp span { position: absolute; top: 16px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 700; line-height: 1; padding: 9px 13px; border-radius: 99px; pointer-events: none; }
+  </style>
+  <section class="stripe i">
+    <div class="two">
+      <div class="txt">
+        <div class="tag">skills.blend</div>
+        <h2 data-t="gummy_h">The gummy guy</h2>
+        <p data-t="gummy_p">He’s my own character. He started as a drawing, and now I model, texture and animate him in Blender.</p>
+        <p class="do" data-t="gummy_do">Drag the line to turn the drawing into the render.</p>
+      </div>
+      <div class="cmp" id="cmp">
+        <img src="images/gummy-drawing.webp" width="1200" height="1200" alt="Drawing of the gummy guy in his striped sweater">
+        <img src="images/gummy-render.webp" width="1200" height="1200" alt="Blender render of the same character">
+        <i></i>
+        <span style="left:16px" data-t="drawing">Drawing</span><span style="right:16px" data-t="render">Render</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Compare the drawing and the render">
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- BonBon ---------- -->
+  <style>
+  .stripe.bb { padding-bottom: 0; }
+  .bb .two { align-items: end; }
+  .bb .txt { padding-bottom: clamp(0px, 9vw, 130px); }
+  .bon { position: relative; width: min(100%, 470px); margin: 0 auto calc(var(--curve) * -.55); }
+  .bon::before { content: ""; position: absolute; left: 20%; right: 27%; bottom: -1%; height: 7%; border-radius: 50%; background: var(--ink); opacity: .35; filter: blur(10px); }
+  .bon img { position: relative; transform-origin: 46% 100%; }
+  .bon button { position: absolute; left: 45.7%; top: 49.1%; width: 17%; aspect-ratio: 1.2; translate: -50% -50%; border: 0; border-radius: 50%; background: none; }
+  .bon b { position: absolute; left: 76%; top: 24%; font: clamp(34px, 5vw, 54px) Paytone, sans-serif; color: var(--paper); opacity: 0; pointer-events: none; rotate: -8deg; -webkit-text-stroke: 10px var(--ink); paint-order: stroke fill; }
+  .bon.honk img { animation: squish .55s; } .bon.honk b { animation: pop .8s; }
+  @keyframes squish { 20% { transform: scale(1.07, .91); } 45% { transform: scale(.96, 1.05); } 70% { transform: scale(1.02, .985); } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(.4); } 20%, 65% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(-24px); } }
+  @media (min-width: 800px) { .bb .bon { margin-top: -190px; } }
+  </style>
+  <section class="stripe o bb">
+    <div class="two flip">
+      <div class="txt">
+        <div class="tag">3dprint.stl</div>
+        <h2>BonBon</h2>
+        <p data-t="bon_p">From the game Five Nights at Freddy’s: Sister Location. He’s my first big project on a 3D printer, primed and painted by hand.</p>
+        <p class="do" data-t="bon_do">Boop his nose.</p>
+      </div>
+      <div class="bon" id="bon">
+        <img src="images/bonbon-cutout.webp" width="923" height="1275" alt="My 3D-printed and painted BonBon, waving">
+        <button aria-label="Boop BonBon’s nose"></button><b aria-hidden="true">honk!</b>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- Drawings ---------- -->
+  <style>
+  .pics { display: grid; gap: clamp(16px, 2.4vw, 28px); margin-top: 32px; }
+  .pics button { padding: 0; border: 0; background: none; border-radius: 20px; overflow: hidden; cursor: zoom-in; }
+  .pics img { width: 100%; }
+  dialog { width: 100%; height: 100%; max-width: none; max-height: none; padding: 16px; border: 0; background: rgb(35 25 66 / .96); cursor: zoom-out; }
+  dialog[open] { display: grid; place-items: center; }
+  dialog img { max-height: calc(100vh - 32px); border-radius: 12px; }
+  dialog button { position: absolute; top: 16px; right: 16px; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--sun); color: var(--ink); font-size: 28px; line-height: 1; }
+  </style>
+  <section class="stripe i">
+    <div class="txt">
+      <div class="tag">drawings.af</div>
+      <h2 data-t="draw_h">Drawings</h2>
+      <p data-t="draw_p">Made in Affinity Designer, mostly with Pokémon in them. Click one to see it big.</p>
+    </div>
+    <div class="pics">
+      <button><img src="images/drawing-umbreon.webp" width="1920" height="1080" loading="lazy" alt="Dark drawing of Umbreon with a glowing colorful outline and small cats around it"></button>
+      <button><img src="images/drawing-scenes.webp" width="1920" height="1080" loading="lazy" alt="Four scenes: Lickitung in a jungle, a yellow Lickitung on a beach, Eevee at sunset, Snom on the ice"></button>
+    </div>
+  </section>
+
+  <!-- ---------- Homelab ---------- -->
+  <style>
+  .rack { position: relative; border-radius: 28px; overflow: hidden; }
+  .rack span { position: absolute; translate: -50% 0; background: var(--sun); color: var(--ink); font-size: clamp(13px, 1.5vw, 16px); font-weight: 700; line-height: 1; padding: .65em .9em; border-radius: 99px; white-space: nowrap; }
+  .rack span::after { content: ""; position: absolute; left: 50%; width: 4px; margin-left: -2px; height: var(--h); background: var(--sun); }
+  .rack .down::after { top: 98%; } .rack .up::after { bottom: 98%; }
+  </style>
+  <section class="stripe o">
+    <div class="two flip">
+      <div class="txt">
+        <div class="tag">hardware.pdf</div>
+        <h2 data-t="lab_h">My homelab</h2>
+        <p data-t="lab_p">A tiny server rack for my desk. I printed the open-source LabRax, then built in a network switch and a Raspberry Pi 5.</p>
+      </div>
+      <div class="rack">
+        <img src="images/homelab.webp" width="1400" height="1400" loading="lazy" alt="Small black and white 3D-printed rack with a network switch and a Raspberry Pi">
+        <span class="down" style="left:50%;top:6%;--h:40px" data-t="lab_1">3D-printed rack</span>
+        <span class="up" style="left:62%;top:54%;--h:44px" data-t="lab_2">8-port switch</span>
+        <span class="up" style="left:51%;bottom:3%;--h:30px">Raspberry Pi 5</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- Care label ---------- -->
+  <style>
+  .care { background: var(--paper); color: var(--ink); border-radius: 4px; padding: 44px clamp(20px, 4vw, 44px) 32px; box-shadow: 0 10px 0 rgb(35 25 66 / .35); position: relative; rotate: 1.2deg; }
+  .care::before { content: ""; position: absolute; left: 14px; right: 14px; top: 14px; border-top: 3px dashed #e5446d; }
+  .care dl { margin: 0; display: grid; gap: 14px; }
+  .care dt { font-size: 16px; } .care dd { margin: 0; font: clamp(19px, 2vw, 24px)/1.25 Paytone, sans-serif; }
+  .care svg { display: block; height: 40px; margin-top: 26px; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .care p { font-size: 16px; margin-top: 10px; }
+  </style>
+  <section class="stripe i">
+    <div class="two">
+      <div class="txt">
+        <h2 data-t="care_h">What I’m made of</h2>
+        <p data-t="care_p">Always read the label.</p>
+      </div>
+      <div class="care">
+        <dl>
+          <div><dt data-t="c0">3D printing</dt><dd data-t="c0b">Prusa and Creality printers, PrusaSlicer, building printers</dd></div>
+          <div><dt data-t="c1">Design and video</dt><dd>Blender, Affinity, Figma, Canva, DaVinci Resolve</dd></div>
+          <div><dt data-t="c2">Code</dt><dd>Python, C++, C#</dd></div>
+          <div><dt data-t="c3">Hardware</dt><dd data-t="c3b">Raspberry Pi, microcontrollers, servo motors, PC building, networking</dd></div>
+          <div><dt>AI</dt><dd data-t="c5b">AI tools, local AI</dd></div>
+          <div><dt data-t="c4">Languages</dt><dd data-t="c4b">Czech, Russian, English</dd></div>
+        </dl>
+        <svg viewBox="0 0 230 40" aria-hidden="true"><path d="M4 9l5 26h32l5-26M4 11q5 6 10 0t10 0t10 0t12 0M68 35l18-30l18 30ZM70 5l34 32M104 5L70 37M128 32h42l-6-20h-18q-18 2-18 20ZM132 4l34 34M194 5h31v31h-31ZM199 20a10 10 0 1 0 21 0a10 10 0 1 0-21 0"/></svg>
+        <p data-t="care_joke">Do not iron.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== LEGS ==================== -->
+<style>
+.pants { position: relative; width: calc(100% - 44px); margin: 0 auto; }
+.hips { position: relative; background: var(--ink); color: var(--paper); text-align: center; padding: calc(var(--curve) + clamp(56px, 8vw, 100px)) 16px clamp(40px, 6vw, 72px); }
+.hips h2 { font-size: clamp(40px, 7vw, 84px); }
+.mail { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 22px; margin-top: 24px; }
+.mail a { font-size: clamp(21px, 3vw, 32px); font-weight: 700; text-decoration-color: var(--orange); text-decoration-thickness: 4px; text-underline-offset: 7px; }
+.mail button { border: 0; background: var(--sun); color: var(--ink); font-weight: 700; border-radius: 99px; min-height: 48px; min-width: 104px; padding: 0 24px; }
+.legs { display: flex; justify-content: space-between; margin-top: -1px; }
+.legs div { width: 44%; height: clamp(130px, 18vw, 230px); background: var(--ink); border-radius: 0 0 clamp(40px, 7vw, 90px) clamp(40px, 7vw, 90px); transform-origin: 50% 0; }
+.legs.hop div { animation: hop .5s; } .legs.hop div + div { animation-delay: .12s; }
+@keyframes hop { 40% { transform: scaleY(.6); } 75% { transform: scaleY(1.04); } }
+@media (min-width: 1000px) { .pants { width: min(1060px, 100% - 340px); } }
+#grass { position: relative; z-index: 3; display: block; width: 100%; height: 130px; margin-top: -88px; overflow: visible; }
+footer { position: relative; z-index: 3; background: var(--green); padding: 12px clamp(16px, 4vw, 48px) 36px; display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; align-items: center; font-weight: 600; margin-top: -1px; }
+footer a { padding: 10px 0; text-underline-offset: 5px; }
+</style>
+<section class="pants">
+  <div class="hips">
+    <h2 data-t="mail_h">Write to me</h2>
+    <div class="mail">
+      <a href="mailto:mtchkka@icloud.com">mtchkka@icloud.com</a>
+      <button id="copy" data-t="copy">Copy</button>
+    </div>
+  </div>
+  <div class="legs" id="legs"><div></div><div></div></div>
+</section>
+<svg id="grass" preserveAspectRatio="none" aria-hidden="true"></svg>
+<footer>
+  <span data-t="names">mtchkka is the nickname, Matvej Zakharchuk is the name.</span>
+  <a href="#top" data-t="up">Back up to my face</a>
+</footer>
+
+<dialog id="viewer"><button aria-label="Close">×</button><img alt=""></dialog>
+
+<script>
+{
+/* ---------- Texts ----------
+   English texts are written directly in the page above.
+   Czech texts are here: the name on the left matches data-t="..." in the page. */
+const cs = {
+  hi1: "Ahoj,", hi2: "jsem Mat.",
+  tagline: "Studuji druhý ročník IT školy v Praze. Tvořím věci ve 3D, v kódu a v designu.",
+  try: "Zatahej mě za obličej. Je gumový.",
+  about: "Studuji střední školu zaměřenou na IT, kde se učím grafický design, programování a robotiku. Ve volném čase dělám malé projekty a z každého se naučím něco nového.",
+  gummy_h: "Gumový panáček",
+  gummy_p: "Moje vlastní postavička. Začala jako kresba a teď ji modeluji, texturuji a animuji v Blenderu.",
+  gummy_do: "Posuň čáru a z kresby bude render.",
+  drawing: "Kresba", render: "Render",
+  bon_p: "Ze hry Five Nights at Freddy’s: Sister Location. Můj první velký projekt na 3D tiskárně, ručně natřený a nabarvený.",
+  bon_do: "Zmáčkni mu nos.",
+  draw_h: "Kresby",
+  draw_p: "Dělám je v Affinity Designeru a většinou jsou na nich Pokémoni. Klikni na obrázek a zvětší se.",
+  lab_h: "Můj homelab",
+  lab_p: "Malý serverový rack na stůl. Vytiskl jsem open-source LabRax a dal do něj síťový switch a Raspberry Pi 5.",
+  lab_1: "Rack z 3D tiskárny", lab_2: "8portový switch",
+  care_h: "Z čeho jsem", care_p: "Vždycky čti etiketu.",
+  c0: "3D tisk", c0b: "tiskárny Prusa a Creality, PrusaSlicer, stavba tiskáren",
+  c1: "Design a video", c2: "Kód",
+  c3: "Hardware", c3b: "Raspberry Pi, mikrokontrolery, servomotory, stavba PC, sítě",
+  c5b: "AI nástroje, lokální AI",
+  c4: "Jazyky", c4b: "čeština, ruština, angličtina",
+  care_joke: "Nežehlit.",
+  mail_h: "Napiš mi", copy: "Kopírovat",
+  names: "mtchkka je přezdívka, Matvej Zakharchuk je jméno.",
+  up: "Zpátky nahoru k obličeji"
+};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const en = {};
+for (const el of $$("[data-t]")) en[el.dataset.t] = el.textContent;
+
+let lang = "en";
+function setLanguage(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  for (const el of $$("[data-t]")) el.textContent = (l === "cs" ? cs : en)[el.dataset.t];
+  for (const b of $$("[data-lang]")) b.setAttribute("aria-pressed", b.dataset.lang === l);
+}
+for (const b of $$("[data-lang]")) b.onclick = () => {
+  setLanguage(b.dataset.lang);
+  try { localStorage.setItem("lang", lang); } catch {}
+};
+let saved = null;
+try { saved = localStorage.getItem("lang"); } catch {}
+if ((saved || navigator.language || "").startsWith("cs")) setLanguage("cs");
+
+/* ---------- Drawing / render slider ---------- */
+const slider = $("#cmp input");
+slider.oninput = () => $("#cmp").style.setProperty("--x", slider.value + "%");
+
+/* ---------- Restart a CSS animation ---------- */
+function play(el, name) { el.classList.remove(name); void el.offsetWidth; el.classList.add(name); }
+
+/* ---------- BonBon's nose ---------- */
+let audio;
+$("#bon button").onclick = () => {
+  play($("#bon"), "honk");
+  try {
+    audio ||= new AudioContext();
+    audio.resume();
+    const t = audio.currentTime, vol = audio.createGain(), filter = audio.createBiquadFilter();
+    filter.type = "bandpass"; filter.frequency.value = 1100; filter.Q.value = 1.2;
+    vol.gain.setValueAtTime(0, t);
+    vol.gain.linearRampToValueAtTime(.35, t + .015);
+    vol.gain.setValueAtTime(.35, t + .1);
+    vol.gain.exponentialRampToValueAtTime(.001, t + .24);
+    for (const f of [430, 545]) {
+      const o = audio.createOscillator();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(f * .8, t + .24);
+      o.connect(filter); o.start(t); o.stop(t + .25);
+    }
+    filter.connect(vol).connect(audio.destination);
+  } catch {}
+};
+
+/* ---------- Big pictures ---------- */
+const viewer = $("#viewer");
+for (const b of $$(".pics button")) b.onclick = () => {
+  const from = b.querySelector("img"), big = viewer.querySelector("img");
+  big.src = from.src; big.alt = from.alt;
+  viewer.showModal();
+};
+viewer.onclick = () => viewer.close();
+
+/* ---------- Copy the email ---------- */
+$("#copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText("mtchkka@icloud.com");
+    $("#copy").textContent = lang === "cs" ? "Zkopírováno" : "Copied";
+    play($("#legs"), "hop");
+    setTimeout(() => { $("#copy").textContent = (lang === "cs" ? cs : en).copy; }, 1800);
+  } catch {
+    getSelection().selectAllChildren($(".mail a"));   // copying blocked: select it instead
+  }
+};
+
+/* ---------- Grass ---------- */
+function drawGrass() {
+  const w = innerWidth, greens = ["#2f7f2b", "#57b83f", "#3f9e34"];
+  let out = "";
+  greens.forEach((color, layer) => {
+    let d = "";
+    for (let x = -20; x < w + 20; x += 13) {
+      const r = Math.abs(Math.sin(x * 12.9898 + layer * 78.2)) * 43758.5 % 1;
+      const h = 24 + r * (88 - layer * 24), lean = (r * 7 % 1 - .5) * 44;
+      d += `M${x - 9} 131Q${x - 4} ${130 - h * .5} ${x + lean} ${130 - h}Q${x + 7} ${130 - h * .4} ${x + 11} 131Z`;
+    }
+    out += `<path fill="${color}" d="${d}"/>`;
+  });
+  $("#grass").setAttribute("viewBox", `0 0 ${w} 130`);
+  $("#grass").innerHTML = out;
+}
+drawGrass();
+addEventListener("resize", drawGrass);
+
+/* ---------- The gummy guy ----------
+   His head is a ring of points on springs. Pull some of them and the rest follow. */
+const guy = $("#guy"), blobs = $$(".blob"), face = $("#face"), shine = $("#shine"), tints = $$(".tint"), arms = $("#sweater");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const N = 32, ring = [];
+for (let i = 0; i < N; i++) {
+  const a = i / N * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), k = 2 / 3.3;
+  let x = Math.sign(c) * Math.abs(c) ** k * 140, y = Math.sign(s) * Math.abs(s) ** k * 132;
+  x *= 1 + y / 132 * .055;                              // a bit wider at the bottom
+  ring.push({ x, y, dx: 0, dy: 0, vx: 0, vy: 0 });
+}
+const parts = $$(".part").map((el, i) => ({ el, i, x: +el.dataset.x, y: +el.dataset.y, dx: 0, dy: 0, vx: 0, vy: 0 }));
+let grab = null, look = { x: 0, y: 0 }, want = { x: 0, y: 0 }, blink = 1, nextBlink = 2, clock = 0, last = 0, visible = true;
+
+function spring(p, tx, ty, k, damp, dt) {
+  p.vx += ((tx - p.dx) * k - p.vx * damp) * dt; p.dx += p.vx * dt;
+  p.vy += ((ty - p.dy) * k - p.vy * damp) * dt; p.dy += p.vy * dt;
+}
+function step(dt) {
+  let mx = 0, my = 0;
+  for (const p of ring) { mx += p.dx / N; my += p.dy / N; }
+  const old = ring.map(p => [p.dx, p.dy]);
+  ring.forEach((p, i) => {
+    const a = old[(i + N - 1) % N], b = old[(i + 1) % N];
+    let tx = 0, ty = 0, k = 95, damp = 5;
+    if (grab && grab.on === "head") {
+      const w = .16 + .84 * Math.exp(-((p.x - grab.x) ** 2 + (p.y - grab.y) ** 2) / 7800);
+      tx = grab.dx * w; ty = grab.dy * w; k = 320; damp = 22;
+    }
+    p.vx += ((a[0] + b[0]) / 2 - p.dx) * 420 * dt;
+    p.vy += ((a[1] + b[1]) / 2 - p.dy) * 420 * dt;
+    spring(p, tx, ty, k, damp, dt);
+  });
+  for (const p of parts) {
+    if (grab && grab.on === p) spring(p, grab.dx, grab.dy, 500, 34, dt);
+    else spring(p, mx * .9, my * .9 + (calm ? 0 : Math.sin(clock * 1.7 + p.i * 1.4) * 4), 60, 4.2, dt);
+  }
+}
+function draw() {
+  const p = ring.map(q => [q.x + q.dx, q.y + q.dy]), n = v => v.toFixed(1);
+  let d = `M${n(p[0][0])} ${n(p[0][1])}`;
+  for (let i = 0; i < N; i++) {
+    const a = p[(i + N - 1) % N], b = p[i], c = p[(i + 1) % N], e = p[(i + 2) % N];
+    d += `C${n(b[0] + (c[0] - a[0]) / 6)} ${n(b[1] + (c[1] - a[1]) / 6)} ${n(c[0] - (e[0] - b[0]) / 6)} ${n(c[1] - (e[1] - b[1]) / 6)} ${n(c[0])} ${n(c[1])}`;
+  }
+  for (const b of blobs) b.setAttribute("d", d + "Z");
+  let mx = 0, my = 0;
+  for (const q of ring) { mx += q.dx / N; my += q.dy / N; }
+  const fx = mx * 1.5 + look.x * 20, fy = my * 1.5 + look.y * 13;
+  face.setAttribute("transform", `translate(${n(fx)} ${n(fy - 56 * (1 - blink))}) scale(${(1 - Math.abs(look.x) * .06).toFixed(3)} ${blink.toFixed(3)})`);
+  shine.setAttribute("transform", `translate(${n(mx * 1.2 - look.x * 7)} ${n(my * 1.2 - look.y * 4)})`);
+  for (const q of parts) q.el.setAttribute("transform", `translate(${n(q.dx - look.x * 6)} ${n(q.dy - look.y * 4)}) rotate(${n(Math.max(-40, Math.min(40, q.vx * .045)))} ${q.x} ${q.y})`);
+  for (const t of tints) { const q = ring[t.dataset.i]; t.setAttribute("transform", `translate(${n(q.dx)} ${n(q.dy)})`); }
+  arms.style.setProperty("--flail", Math.max(-16, Math.min(16, -mx * .35)).toFixed(2) + "deg");
+}
+function frame(now) {
+  if (!visible) { last = 0; return; }
+  let dt = last ? Math.min(.05, (now - last) / 1000) : .016;
+  last = now; clock += dt;
+  look.x += (want.x - look.x) * Math.min(1, dt * 8);
+  look.y += (want.y - look.y) * Math.min(1, dt * 8);
+  if (!calm) {
+    nextBlink -= dt;
+    if (nextBlink < 0) nextBlink = 1.6 + Math.random() * 3.4;
+    blink = nextBlink < .16 ? Math.max(.08, Math.abs(nextBlink - .08) / .08) : 1;
+  }
+  for (; dt > 0; dt -= 1 / 120) step(Math.min(dt, 1 / 120));
+  draw();
+  requestAnimationFrame(frame);
+}
+function toLocal(e) {
+  const m = guy.getScreenCTM().inverse(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m);
+  return { x: p.x / 1.24, y: p.y / 1.24 };
+}
+function poke(x, y) {
+  for (const p of ring) {
+    const w = Math.exp(-((p.x - x) ** 2 + (p.y - y) ** 2) / 9000), len = Math.hypot(p.x, p.y);
+    p.vx -= p.x / len * 900 * w; p.vy -= p.y / len * 900 * w;
+  }
+  for (const p of parts) { p.vx += p.x * 2.4; p.vy += -260; }
+}
+guy.addEventListener("pointerdown", e => {
+  const target = e.target.closest(".grab");
+  if (!target) return;
+  const at = toLocal(e);
+  grab = { on: parts.find(p => p.el === target) || "head", x: at.x, y: at.y, dx: 0, dy: 0 };
+  guy.setPointerCapture(e.pointerId);
+  guy.classList.add("held");
+});
+guy.addEventListener("pointermove", e => {
+  if (!grab) return;
+  const at = toLocal(e), dx = at.x - grab.x, dy = at.y - grab.y, len = Math.hypot(dx, dy) || 1;
+  const soft = 210 * (1 - Math.exp(-len / 210));        // the further you pull, the harder it gets
+  grab.dx = dx / len * soft; grab.dy = dy / len * soft;
+});
+function drop(e) {
+  if (!grab) return;
+  if (e.type === "pointerup" && Math.hypot(grab.dx, grab.dy) < 5) poke(grab.x, grab.y);
+  grab = null;
+  guy.classList.remove("held");
+}
+guy.addEventListener("pointerup", drop);
+guy.addEventListener("pointercancel", drop);
+guy.addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); poke(-140, 20); }
+});
+addEventListener("pointermove", e => {
+  const r = guy.getBoundingClientRect();
+  want.x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / 420));
+  want.y = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height * .57) / 320));
+});
+const watch = new IntersectionObserver(([entry]) => {
+  const was = visible;
+  visible = entry.isIntersecting;
+  if (visible && !was) requestAnimationFrame(frame);
+});
+watch.observe(guy);
+requestAnimationFrame(frame);
+if (!calm) setTimeout(() => poke(-140, 40), 700);       // a little wobble hello
+}
+</script>
+</body>
+</html>
